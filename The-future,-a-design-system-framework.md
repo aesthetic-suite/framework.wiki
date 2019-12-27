@@ -132,7 +132,8 @@ system, while adhering to the following fundamentals.
 - [Modular scale](https://alistapart.com/article/more-meaningful-typography/) will be used for all
   scaling based algorithms. Can be configured per setting, with name or integer based values.
 - Colors may be unique per design system (and maybe theme too), but is inaccessible to consumers.
-  Consumers will need to use palettes, which are pre-defined colors + states for common UI elements.
+  Consumers will need to use palettes, which are pre-defined colors + states for common UI elements,
+  and mixins, which are collections are theme specific CSS properties.
 - Multiple design systems can be used in parallel (e.g., version 2019 vs version 2020). This is
   possible since the "theme template" for the consumer will be identical regardless of design system
   and theme parameters.
@@ -145,7 +146,7 @@ An example of that YAML file is as follows, with descriptive comments.
 # Accepts "mobile-first" or "desktop-first".
 strategy: mobile-first
 
-# List of 3-5 breakpoints for responsive and adaptive support. If not provided,
+# List of 5 breakpoints for responsive and adaptive support. If not provided,
 # will default to the following 5 values.
 breakpoints:
   - 0
@@ -315,37 +316,42 @@ When this configuration file is processed, it will generate the following founda
   - The shadow depth, blue, and spread increases each level according to `shadow.*` settings.
 - An object of all the palettes and their colors.
 - All the hard-coded mixins below. A mixin is a collection of CSS properties that can be spread into
-  style sheets, configured to the current theme.
-  - `rootLayoutSystem` - Layout and spacing settings defined on the `body`.
-  - `rootTextSystem` - Text and font settings defined at the root `html`.
-  - `box` - Common block element that powers most layout. Includes background, borders, shadows,
-    etc.
-  - `borderSmall` - The small border level.
-  - `borderNormal` - The normal border level.
+  style sheets, configured to the current theme. etc.
+  - `border` - The normal border level.
   - `borderLarge` - The large border level.
-  - `shadow1` - The smallest shadow size.
-  - `shadow2` - The small shadow size.
-  - `shadow3` - The normal shadow size.
-  - `shadow4` - The large shadow size.
-  - `shadow5` - The largest shadow size.
-  - `textSmall` - The small text level.
-  - `textNormal` - The normal text level.
-  - `textLarge` - The large text level.
+  - `borderSmall` - The small border level.
+  - `box` - Common block element that powers most layout. Includes background, borders, shadows,
+  - `boxLarge` - Large version of box.
+  - `boxSmall` - Small version of box.
   - `heading1` - The `h1` text heading level.
   - `heading2` - The `h2` text heading level.
   - `heading3` - The `h3` text heading level.
   - `heading4` - The `h4` text heading level.
   - `heading5` - The `h5` text heading level.
   - `heading6` - The `h6` text heading level.
-  - `stateDisabled` - State when an element is `disabled`.
-  - `stateFocused` - State when an element is `focused`.
-  - `stateInvalid` - State when an element is `invalid`.
-  - `stateSelected` - State when an element is `selected` (or `active`).
   - `hidden` - Hide an element.
   - `hiddenOffscreen` - Hide an element outside the viewport (useful for a11y).
+  - `input` - A form input field.
+  - `inputDisabled` - A disabled form input field.
+  - `inputFocused` - A focused form input field.
+  - `inputInvalid` - An invalid form input field.
   - `resetButton` - Reset a `button` element to simple defaults.
   - `resetList` - Reset an `ul` or `ol` element to simple defaults.
   - `resetText` - Reset font and text settings to simple defaults.
+  - `root` - Root and global styles defined on `*`.
+  - `rootBody` - Layout and spacing settings defined on the `body`.
+  - `rootHtml` - Text and font settings defined at the root `html`.
+  - `shadow1` - The smallest shadow size.
+  - `shadow2` - The small shadow size.
+  - `shadow3` - The normal shadow size.
+  - `shadow4` - The large shadow size.
+  - `shadow5` - The largest shadow size.
+  - `stateDisabled` - General state when an element is `disabled`.
+  - `stateFocused` - General state when an element is `focused`.
+  - `stateSelected` - General state when an element is `selected` (or `active`).
+  - `text` - The normal text level.
+  - `textLarge` - The large text level.
+  - `textSmall` - The small text level.
 
 Furthermore, the design system will embrace the following:
 
