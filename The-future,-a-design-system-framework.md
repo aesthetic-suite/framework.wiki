@@ -121,13 +121,19 @@ interactions, etc), are compiled to multiple target platforms or technologies (C
 JS/TS, iOS, Android, React Native, etc), and is ultimately robust and easy enough to be used by any
 company.
 
-## How it works
+## Defining a design system
 
 I've been researching existing design systems for commonalities
 ([Google doc](https://docs.google.com/spreadsheets/d/1HKLjRlvPkSRDRTvc5MB-A1_zl8YzxjzQeuABbg-jefU/edit#gid=0)),
 as a means to build a foundation for this framework. After a bit of research, and minor technical
 prototyping, I believe the initial step forward would be to use YAML for configuring a design
-system, while adhering to the following fundamentals.
+system.
+
+- It's cross platform and will work on Windows, OSX, and Linux machines.
+- It is not tied to any specific language (JS (Web), Java (Android), Swift (iOS)).
+- Can be easily modified by designers and non-engineering folk.
+
+Futhermore, the framework will adhere to the following fundamentals.
 
 - [Modular scale](https://alistapart.com/article/more-meaningful-typography/) will be used for all
   scaling based algorithms. Can be configured per setting, with name or integer based values.
@@ -182,7 +188,7 @@ typography:
   # Factor to increase (mobile-first) or decrease (desktop-first) text and headings each breakpoint.
   responsiveScale: 1.1
 
-  # Factor to increase root font size for each level.
+  # Factor to increase (large) and decrease (small) body text for each level.
   textScale: 1.25
 
 # Border related settings.
@@ -291,7 +297,10 @@ themes:
         90: '#FE8484' # Lightest
 ```
 
-When this configuration file is processed, it will generate the following foundation.
+## Build targets and output
+
+When the YAML configuration above is processed and compiled, it will generate the following
+foundation, with an explicit API changing based on platform target.
 
 - 5 breakpoint media queries, either using `min-width` (mobile-first) or `max-width`
   (desktop-first).
@@ -359,6 +368,165 @@ Furthermore, the design system will embrace the following:
 - Accessible colors and font sizes (AAA, AA Large, etc).
 - Responsive and adaptive aware by default.
 - `prefers-color-scheme` for automatic theme selection.
+
+### Web - CSS, CSS Modules
+
+When the build target is standard CSS, it will generate CSS variables (tokens) and re-usable classes
+(mixins). It would look something like the following.
+
+```css
+/* theme/light.css */
+:root {
+  --primary-bg-focused: #fe8484;
+  --secondary-fg-base: #000;
+  /* ... */
+}
+
+/* system.css */
+:root {
+  --spacing-compact: 0.25rem;
+  --spacing-tight: 0.5rem;
+  --spacing-normal: 1rem;
+  --spacing-loose: 2rem;
+  --spacing-spacious: 3rem;
+  --text-size-small: 0.85rem;
+  --text-size-normal: 1rem;
+  --text-size-large: 1.15rem;
+  /* ... */
+}
+
+.heading-1 {
+  font-family: var(--font-family);
+  font-size: var(--heading-size-1);
+  line-height: 1.5;
+}
+
+.input {
+  background: var(--neutral-bg-base);
+  border: 1px solid var(--primary-bg-base);
+}
+
+.input:hover {
+  border-color: var(--primary-bg-hovered);
+}
+
+/* ... */
+```
+
+### Web - SCSS
+
+When the build target is [SCSS](https://sass-lang.com), it will generate SCSS variables (tokens) and
+mixins. It would look something like the following.
+
+```scss
+// theme/light.css
+$primary-bg-focused: #fe8484;
+$secondary-fg-base: #000;
+// ...
+
+// system.css
+$spacing-compact: 0.25rem;
+$spacing-tight: 0.5rem;
+$spacing-normal: 1rem;
+$spacing-loose: 2rem;
+$spacing-spacious: 3rem;
+$text-size-small: 0.85rem;
+$text-size-normal: 1rem;
+$text-size-large: 1.15rem;
+// ...
+
+@mixin heading-1 {
+  font-family: $font-family;
+  font-size: $heading-size-1;
+  line-height: 1.5;
+}
+
+@mixin input {
+  background: $neutral-bg-base;
+  border: 1px solid $primary-bg-base;
+
+  &:hover {
+    border-color: $primary-bg-hovered;
+  }
+}
+```
+
+### Web - Less
+
+When the build target is [Less](http://lesscss.org/), it will generate Less variables (tokens) and
+mixins. It would look something like the following.
+
+```less
+// theme/light.css
+@primary-bg-focused: #fe8484;
+@secondary-fg-base: #000;
+// ...
+
+// system.css
+@spacing-compact: 0.25rem;
+@spacing-tight: 0.5rem;
+@spacing-normal: 1rem;
+@spacing-loose: 2rem;
+@spacing-spacious: 3rem;
+@text-size-small: 0.85rem;
+@text-size-normal: 1rem;
+@text-size-large: 1.15rem;
+// ...
+
+.mixin-heading-1 {
+  font-family: @font-family;
+  font-size: @heading-size-1;
+  line-height: 1.5;
+}
+
+.mixin-input {
+  background: @neutral-bg-base;
+  border: 1px solid @primary-bg-base;
+
+  &:hover {
+    border-color: @primary-bg-hovered;
+  }
+}
+```
+
+### Web - CSS-in-JS, JavaScript, TypeScript
+
+When the build target is JS/TS, it will instantiate system and theme classes, generate token and
+mixin theme templates (plain objects), all of which would be used in the official
+[Aesthetic](https://github.com/milesj/aesthetic) CSS-in-JS library. It would look something like the
+following (API in flux).
+
+```ts
+// system.ts
+const system = new DesignSystem({
+  // ... variables from the YAML config
+});
+
+system.addTheme('light', {
+  // ... varibles also
+});
+
+// App.ts
+aesthetic.registerTheme(system.getTheme('light'));
+
+// Component.ts
+useStyles((theme, mixin) => ({
+  input: {
+    ...mixin.box,
+    ...mixin.input,
+    fontFamily: theme.fontFamily,
+    fontSize: theme.text.normal,
+  },
+}));
+```
+
+### iOS - Swift
+
+Must research, to be determined.
+
+### Android - Java
+
+Must research, to be determined.
 
 # References
 
