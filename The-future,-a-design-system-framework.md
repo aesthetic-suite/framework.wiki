@@ -522,11 +522,13 @@ useStyles((theme, mixin) => ({
 
 ### iOS - Swift
 
-Must research, to be determined.
+Must research, to be determined. Can possibly be solved with
+[custom styling structs](https://theswiftdev.com/2019/02/19/styling-by-subclassing/).
 
 ### Android - Java
 
-Must research, to be determined.
+Must research, to be determined. Can possibly be solved with the
+[built-in XML styling](https://developer.android.com/guide/topics/ui/look-and-feel/themes).
 
 # References
 
