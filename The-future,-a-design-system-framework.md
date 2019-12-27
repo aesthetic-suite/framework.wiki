@@ -141,7 +141,7 @@ An example of that YAML file is as follows, with descriptive comments.
 
 ```yaml
 # Whether the design system focuses on mobile or desktop first.
-# This settings will control various features, like breakpoints.
+# This setting will control various features, like breakpoints.
 # Accepts "mobile-first" or "desktop-first".
 strategy: mobile-first
 
@@ -157,7 +157,7 @@ breakpoints:
 # Spacing related settings.
 spacing:
   # The algorithm used for spacing and page density calculations. Accepts the following:
-  #   vertical-rhythm - Calculates font size + line height for spacing.
+  #   vertical-rhythm - Calculates font size + line height for em/rem spacing.
   #   unit - Uses an explicit pixel unit value for spacing.
   type: vertical-rhythm
 
@@ -172,14 +172,17 @@ typography:
   # Root font size (in pixels).
   fontSize: 16
 
-  # Factor to increase (mobile-first) or decrease (desktop-first) root font size each breakpoint.
-  fontScale: 1.1
-
-  # Factor to increase font size for each text heading.
+  # Factor to increase heading font size for each level.
   headingScale: 1.25
 
   # Root line height.
   lineHeight: 1.5
+
+  # Factor to increase (mobile-first) or decrease (desktop-first) text and headings each breakpoint.
+  responsiveScale: 1.1
+
+  # Factor to increase root font size for each level.
+  textScale: 1.25
 
 # Border related settings.
 border:
@@ -246,18 +249,20 @@ themes:
         80: '#FE8484'
         90: '#FE8484' # Darkest
 
-    # Mapping of pre-defined palettes (UI states) to colors and their shades (from above).
+    # Mapping of pre-defined palettes to colors and their shades (from above).
+    # Supports background and foreground targets, with multiple state variants.
     # Consumers will reference these values, instead of colors directly.
     palettes:
       # Priority (properties in order of specificity)
-      # TODO - THESE ONLY APPLY TO BACKGROUNDS... WHAT ABOUT FOREGROUND/TEXT?
       primary:
-        base: purple.40
-        focused: purple.50
-        selected: purple.50
-        hovered: purple.60
-        disabled: gray.40
-        failed: red.40
+        bg:
+          base: purple.40
+          focused: purple.50
+          selected: purple.50
+          hovered: purple.60
+          disabled: gray.40
+        fg:
+          # ...
       secondary: # ...
       tertiary: # ...
       neutral: # ...
@@ -267,13 +272,6 @@ themes:
       warning: # ...
       success: # ...
       info: # ...
-      # Layout
-      text: # ...
-      box: # ...
-      boxBorder: # ...
-      input: # ...
-      inputBorder: # ...
-      shadow: '#000'
 
   # A dark theme with a custom name.
   bar:
@@ -291,6 +289,63 @@ themes:
         80: '#FE8484'
         90: '#FE8484' # Lightest
 ```
+
+When this configuration file is processed, it will generate the following foundation.
+
+- 5 breakpoint media queries, either using `min-width` (mobile-first) or `max-width`
+  (desktop-first).
+- 5 spacing targets, `compact` (0.25x), `tight` (0.5x), `normal` (1x), `loose` (2x), and `spacious`
+  (3x).
+  - When `spacing.type` is "vertical-rhythm", these values would use `rem`, while "unit" would use
+    `px`.
+  - The spacing target can also be executed as a function, where it accepts an arbitrary number to
+    produce a spacing unit: `theme.spacing(6) -> 48px`.
+- 3 body text levels, `small` (-1s), `normal` (1x), and `large` (+1s).
+  - Normal font size is based on `typography.fontSize`, where small is `-1` and large is `+1`
+    according to `typography.textScale`.
+  - All 3 levels either increase or decrease within each breakpoint, according to
+    `typography.responsiveScale`.
+- 6 heading text levels, `h1`-`h6`, where the font size increases each level according to
+  `typography.headingScale`.
+  - All 6 levels either increase or decrease within each breakpoint, according to
+    `typography.responsiveScale`.
+- 3 border levels, `small`, `normal`, and `large`.
+  - The border width and radius increases each level according to `border.*` settings.
+- 5 shadow levels.
+  - The shadow depth, blue, and spread increases each level according to `shadow.*` settings.
+- An object of all the palettes and their colors.
+- All the hard-coded mixins below. A mixin is a collection of CSS properties that can be spread into
+  style sheets, configured to the current theme.
+  - `rootLayoutSystem` - Layout and spacing settings defined on the `body`.
+  - `rootTextSystem` - Text and font settings defined at the root `html`.
+  - `box` - Common block element that powers most layout. Includes background, borders, shadows,
+    etc.
+  - `borderSmall` - The small border level.
+  - `borderNormal` - The normal border level.
+  - `borderLarge` - The large border level.
+  - `shadow1` - The smallest shadow size.
+  - `shadow2` - The small shadow size.
+  - `shadow3` - The normal shadow size.
+  - `shadow4` - The large shadow size.
+  - `shadow5` - The largest shadow size.
+  - `textSmall` - The small text level.
+  - `textNormal` - The normal text level.
+  - `textLarge` - The large text level.
+  - `heading1` - The `h1` text heading level.
+  - `heading2` - The `h2` text heading level.
+  - `heading3` - The `h3` text heading level.
+  - `heading4` - The `h4` text heading level.
+  - `heading5` - The `h5` text heading level.
+  - `heading6` - The `h6` text heading level.
+  - `stateDisabled` - State when an element is `disabled`.
+  - `stateFocused` - State when an element is `focused`.
+  - `stateInvalid` - State when an element is `invalid`.
+  - `stateSelected` - State when an element is `selected` (or `active`).
+  - `hidden` - Hide an element.
+  - `hiddenOffscreen` - Hide an element outside the viewport (useful for a11y).
+  - `resetButton` - Reset a `button` element to simple defaults.
+  - `resetList` - Reset an `ul` or `ol` element to simple defaults.
+  - `resetText` - Reset font and text settings to simple defaults.
 
 Furthermore, the design system will embrace the following:
 
