@@ -130,7 +130,7 @@ prototyping, I believe the initial step forward would be to use YAML for configu
 system.
 
 - It's cross platform and will work on Windows, OSX, and Linux machines.
-- It is not tied to any specific language (JS (Web), Java (Android), Swift (iOS)).
+- It's not tied to any specific language (JS (Web), Java (Android), Swift (iOS)).
 - Can be easily modified by designers and non-engineering folk.
 
 Futhermore, the framework will adhere to the following fundamentals.
@@ -510,12 +510,12 @@ system.addTheme('light', {
 aesthetic.registerTheme(system.getTheme('light'));
 
 // Component.ts
-useStyles((theme, mixin) => ({
+useStyles((token, mixin) => ({
   input: {
     ...mixin.box,
     ...mixin.input,
-    fontFamily: theme.fontFamily,
-    fontSize: theme.text.normal,
+    fontFamily: token.fontFamily,
+    fontSize: token.text.normal,
   },
 }));
 ```
