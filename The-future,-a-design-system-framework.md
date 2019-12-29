@@ -123,6 +123,8 @@ company.
 
 ## Defining a design system
 
+> This solves the "Themes are too dynamic" outstanding issue.
+
 I've been researching existing design systems for commonalities
 ([Google doc](https://docs.google.com/spreadsheets/d/1HKLjRlvPkSRDRTvc5MB-A1_zl8YzxjzQeuABbg-jefU/edit#gid=0)),
 as a means to build a foundation for this framework. After a bit of research, and minor technical
@@ -297,7 +299,7 @@ themes:
         90: '#FE8484' # Lightest
 ```
 
-## Build targets and output
+### Build targets and output
 
 When the YAML configuration above is processed and compiled, it will generate the following
 foundation, with an explicit API changing based on platform target.
@@ -369,7 +371,7 @@ Furthermore, the design system will embrace the following:
 - Responsive and adaptive aware by default.
 - `prefers-color-scheme` for automatic theme selection.
 
-### Web - CSS, CSS Modules
+#### Web - CSS, CSS Modules
 
 When the build target is standard CSS, it will generate CSS variables (tokens) and re-usable classes
 (mixins). It would look something like the following.
@@ -413,7 +415,7 @@ When the build target is standard CSS, it will generate CSS variables (tokens) a
 /* ... */
 ```
 
-### Web - SCSS
+#### Web - SCSS
 
 When the build target is [SCSS](https://sass-lang.com), it will generate SCSS variables (tokens) and
 mixins. It would look something like the following.
@@ -451,7 +453,7 @@ $text-size-large: 1.15rem;
 }
 ```
 
-### Web - Less
+#### Web - Less
 
 When the build target is [Less](http://lesscss.org/), it will generate Less variables (tokens) and
 mixins. It would look something like the following.
@@ -489,7 +491,7 @@ mixins. It would look something like the following.
 }
 ```
 
-### Web - CSS-in-JS, JavaScript, TypeScript
+#### Web - CSS-in-JS, JavaScript, TypeScript
 
 When the build target is JS/TS, it will instantiate system and theme classes, generate token and
 mixin theme templates (plain objects), all of which would be used in the official
@@ -520,15 +522,114 @@ useStyles((token, mixin) => ({
 }));
 ```
 
-### iOS - Swift
+#### iOS - Swift
 
 Must research, to be determined. Can possibly be solved with
 [custom styling structs](https://theswiftdev.com/2019/02/19/styling-by-subclassing/).
 
-### Android - Java
+#### Android - Java
 
 Must research, to be determined. Can possibly be solved with the
 [built-in XML styling](https://developer.android.com/guide/topics/ui/look-and-feel/themes).
+
+## Style sheet variants
+
+> This solves the "Component styles are hard to customize" outstanding issue.
+
+When using CSS-in-JS, style sheet properties are typically hard-coded and isolated,
+[as described here](#component-styles-are-hard-to-customize). This makes it quite difficult to
+override for other themes.
+
+To overcome this obstacle, I will be introducing a new API, `Aesthetic#createStyleSheet()`, which
+will instantiate a new `StyleSheet` instance that should be passed to `useStyles()` or
+`withStyles()`. The ergonomics is very similar to the previous API.
+
+```ts
+// Before
+useStyles(({ color }) => ({
+  button: {
+    border: `1px solid ${color.primary[4]}`,
+    backgroundColor: color.primary[3],
+    color: color.base,
+  },
+}));
+
+// After (tokens TBD)
+const styleSheet = createStyleSheet(({ color }) => ({
+  button: {
+    border: `1px solid ${color.primary[4]}`,
+    backgroundColor: color.primary[3],
+    color: color.base,
+  },
+}));
+
+useStyles(styleSheet);
+```
+
+With style sheets being an instance of `StyleSheet`, we have far more control than before.
+
+- Can accept configurable options.
+- Consumers can modify properties if need be (if extendable).
+- Class methods to add variations and new functionality.
+- Better interoperability between consumers, developers, and systems.
+- Better referencial equality.
+
+### Color scheme variants
+
+The first avenue for control and customization would be color scheme variants with
+`StyleSheet#addColorSchemeVariant()`. This allows us to change properties based on either the
+"light" or "dark" color schemes being currently active. For example, making the primary color
+lighter when "dark" color schemes are active.
+
+```ts
+const styleSheet = createStyleSheet(({ color }) => ({
+  button: {
+    border: `1px solid ${color.primary[4]}`,
+    backgroundColor: color.primary[3],
+    color: color.base,
+  },
+})).addColorSchemeVariant('dark', ({ color }) => ({
+  button: {
+    borderColor: color.primary[2],
+    backgroundColor: color.primary[1],
+  },
+}));
+```
+
+If using plain CSS instead of CSS-in-JS, a similar solution can be implemented with
+`prefers-color-scheme`.
+
+```css
+.button {
+  backgroundcolor: var(--primary-3);
+}
+
+@media (prefers-color-scheme: dark) {
+  .button {
+    backgroundcolor: var(--primary-1);
+  }
+}
+```
+
+### Theme variants
+
+Like color scheme variants, theme variants permit the most granular level of control with
+`StyleSheet#addThemeVariant()`. These variants will only apply when a custom theme is active by
+name. For example, say we want explicit red borders when the theme is "fire".
+
+```ts
+const styleSheet = createStyleSheet(({ color }) => ({
+  button: {
+    border: `1px solid ${color.primary[4]}`,
+    backgroundColor: color.primary[3],
+    color: color.base,
+  },
+})).addThemeVariant('fire', ({ color }) => ({
+  button: {
+    borderColor: color.red[2],
+  },
+}));
+```
 
 # References
 
