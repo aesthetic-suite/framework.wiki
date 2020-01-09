@@ -670,12 +670,61 @@ Guidelines:
 
 ### Directionality (RTL)
 
-TODO
+For the most part, directionality in CSS automatically happens based on the `dir` HTML attribute, or
+the CSS `direction` property. When either of these are set to `rtl`, all children text and flow
+content will be reversed. However, for properties that are hard-coded to the left or right
+(`margin-left` vs `margin-right`), additional code will need to be implemented to handle this.
 
 Guidelines:
 
 - Direction attribute `dir` will be set on the root `html`, and any block that contains nested
   directional changes.
+
+#### CSS
+
+For standard CSS, additional declarations will need to be defined to handle layout reversing, using
+a parent `[dir='rtl']` selector (should work for nested direction changes caused by a parent). If
+using Less or Sass, the RTL variant can be handled through mixins, like `.mixin-rtl` or `@mixin rtl`
+respectively.
+
+```css
+.box {
+  border-left: 1px solid black;
+  margin-left: 10px;
+}
+
+[dir='rtl'] .box {
+  border-left: 0;
+  border-right: 1px solid black;
+  margin-left: 0;
+  margin-right: 10px;
+}
+```
+
+In the future (once IE and Edge catch up), the new
+[logical properties and values](https://drafts.csswg.org/css-logical/#propdef-margin-inline-end) can
+be used, which would streamline this entire process. The above code would now become:
+
+```css
+.box {
+  border-inline-start: 1px solid black;
+  margin-inline-start: 10px;
+}
+```
+
+This is possible since the nomenclature of `left` and `right` does not exist anymore. Instead we
+have `start` and `end`, which change depending on the direction and orientation.
+
+#### CSS-in-JS
+
+For the most part, all CSS-in-JS solutions should be using
+[rtl-css-js](https://github.com/kentcdodds/rtl-css-js), which renames `left` to `right`, and vice
+versa. Direction changes would trigger a re-compilation of all styles to support the new RTL
+properties.
+
+#### Native
+
+TODO
 
 ### Color scheme variants
 
