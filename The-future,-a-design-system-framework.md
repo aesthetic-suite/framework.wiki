@@ -836,7 +836,77 @@ TODO
 
 ### Low/high contrast
 
-TODO
+Like color schemes, theres a new
+[media query specification](https://drafts.csswg.org/mediaqueries-5/#prefers-contrast) for contrast
+levels, where a user can prefer low or high contrast colors. Also like color schemes, contrast is
+first class in the design system, as they are coupled to themes through the `contrast` setting,
+which accepts "high", "low", or "normal" (the default).
+
+In the Aesthetic world, to properly support low or high contrast colors, they must be their own
+theme with custom colors, preferrably by extending a base theme.
+
+```yaml
+themes:
+  # Base night theme for normal contrast
+  night:
+    scheme: dark
+    colors:
+      # ...
+  # High contrast variant of base night theme
+  nightHighContrast:
+    extends: night
+    contrast: high
+    colors:
+      # Higher contrast colors defined here
+```
+
+#### CSS
+
+Contrast based themes can be enabled just like color schemes, by using a media query when linking.
+
+```html
+<link href="themes/day.css" rel="stylesheet" media="screen and (prefers-color-scheme: light)" />
+<link
+  href="themes/day-low-contrast.css"
+  rel="stylesheet"
+  media="screen and (prefers-color-scheme: light) and (prefers-contrast: low)"
+/>
+```
+
+For inline or one-off overrides, the `@media` block can be used. We suggest _against this approach_,
+as colors would then be hard-coded in CSS, and not provided by the theme or CSS variables.
+
+```css
+.button {
+  background-color: var(--primary-bg-base);
+}
+
+@media screen and (prefers-contrast: high) {
+  .button {
+    background-color: var(--secondary-bg-base);
+  }
+}
+```
+
+#### CSS-in-JS
+
+When using the new `StyleSheet#addContrastVariant()` API, variant styles will only apply when the
+browser or device request a different contrast level. For the most part, this API should not be
+used, as contrast themes are preferred.
+
+```ts
+const styleSheet = createStyleSheet(({ palette }) => ({
+  button: {
+    border: `1px solid ${palette.primary.bg.base}`,
+    backgroundColor: palette.primary.bg.base,
+    color: palette.neutral.fg.base,
+  },
+})).addContrastVariant('high', ({ palette }) => ({
+  button: {
+    borderColor: lighten(palette.primary.bg.base),
+  },
+}));
+```
 
 ### Motion
 
